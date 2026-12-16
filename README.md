@@ -80,6 +80,16 @@ Example:
 powershell -NoProfile -ExecutionPolicy Bypass -File "$env:TEMP\optimize.ps1" -HighPerformance -DisableHibernation
 ```
 
+## Stale proxy repair (works offline)
+
+The optimizer stops known third-party VPN services and sets them to Manual, but it does **not** change proxy settings. If a browser reports `ERR_PROXY_CONNECTION_FAILED` even though no proxy is configured, run `repair-proxy.ps1` from an elevated PowerShell window while logged in as the affected user:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubusercontent.com/akitoohashi29-blip/windows-laptop-optimizer/main/repair-proxy.ps1' | iex"
+```
+
+If the PC has no internet, copy `repair-proxy.ps1` onto it and run it locally instead (the script itself needs no internet). It backs up `HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings`, clears stale WinINET/WinHTTP proxy and PAC settings, clears proxy environment variables, flushes DNS, and runs direct connectivity tests. Close all browser windows and reopen them afterward. If a browser still fails, check its extensions and shortcut for `--proxy-server` flags, and check Firefox's own Network Settings proxy mode.
+
 ## Rollback notes
 
 - **Restore point:** If System Protection is enabled, open System Restore (`rstrui.exe`) and choose "Before laptop optimization".
